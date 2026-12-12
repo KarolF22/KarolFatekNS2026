@@ -591,9 +591,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Bullet: {fileID: 2208200297111030859, guid: e9f06fafae796d349b1facae468cd046, type: 3}
   firePoint: {fileID: 2010288681}
-  bulletSpeed: 10
+  bulletSpeed: 4
   rotateSpeed: 23.69
-  maxForce: 50
+  maxForce: 5
   force: 1
   loadSpeed: 5
   gradient:
