@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     private float _moveVector;
     private Rigidbody2D _rb;
     private BoxCollider2D _playerCollider;
+    private bool hasDoubleJump;
 
     private void Awake()
     {
@@ -49,10 +50,23 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext ctx)
     {
-        if (ctx.started && isGrounded())
+        if (!ctx.started) return;
+        
+        if (isGrounded())
         {
-            _rb.velocity = new Vector2(_rb.velocity.x, jumpForce);
+            Jump();
+            hasDoubleJump = true;
         }
+        else if (hasDoubleJump)
+        {
+            Jump();
+            hasDoubleJump = false;
+        }
+    }
+
+    private void Jump()
+    {
+        _rb.velocity = new Vector2(_rb.velocity.x, jumpForce);
     }
     //end   Inputs
     
