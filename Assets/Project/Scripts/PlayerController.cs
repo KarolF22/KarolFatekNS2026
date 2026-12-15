@@ -1,16 +1,19 @@
-using System;
+
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")] 
-    [SerializeField] private float movemementSpeed = 10;
-    [SerializeField] private float jumpForce = 10;
-    
+    [SerializeField] private float movemementSpeed = 10f;
     [SerializeField] private float gravityMultiplier = 2f;
+    
+    [Header("Jumping")]
+    [SerializeField] private float jumpForce = 10f;
+    [SerializeField] private float jumpErrorSize = 0.1f;
+    
+    [Header("Other")]
     [SerializeField] private LayerMask groundLayer;
     
     
@@ -18,6 +21,7 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D _rb;
     private BoxCollider2D _playerCollider;
     private bool hasDoubleJump;
+    private bool hasErrorJump;
 
     private void Awake()
     {
@@ -28,10 +32,27 @@ public class PlayerController : MonoBehaviour
     private void FixedUpdate()
     {
         Move();
+        PlayerFalling();
+    }
+
+    private void PlayerFalling()
+    {
         if (_rb.velocity.y < 0)
         {
-            _rb.AddForce(Physics.gravity * gravityMultiplier, ForceMode2D.Force);
+            ApplyGravityMultiplier();
+            StartCoroutine(JumpingError());
         }
+    }
+
+    private IEnumerator JumpingError()
+    {
+        hasErrorJump = true;
+        yield return new WaitForSeconds(jumpErrorSize);
+        hasErrorJump = false;
+    }
+    private void ApplyGravityMultiplier()
+    {
+        _rb.AddForce(Physics.gravity * gravityMultiplier, ForceMode2D.Force);
     }
 
     private void Move()
@@ -50,12 +71,22 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext ctx)
     {
+        //  higher jumps when holding jump button
+        if (ctx.canceled && _rb.velocity.y > 0)
+        {
+            _rb.velocity = new Vector2(_rb.velocity.x, _rb.velocity.y / 2.5f);
+        }
+        
         if (!ctx.started) return;
         
         if (isGrounded())
         {
             Jump();
             hasDoubleJump = true;
+        }
+        else if(hasErrorJump)
+        {
+            Jump();
         }
         else if (hasDoubleJump)
         {
