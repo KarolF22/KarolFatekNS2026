@@ -6,12 +6,18 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")] 
-    [SerializeField] private float movemementSpeed = 10f;
+    [SerializeField] private float movementSpeed = 10f;
     [SerializeField] private float gravityMultiplier = 2f;
     
     [Header("Jumping")]
     [SerializeField] private float jumpForce = 10f;
     [SerializeField] private float jumpErrorSize = 0.1f;
+    
+    [Header("Wall Jump")]
+    [SerializeField] private float wallJumpForceX = 10f;
+    [SerializeField] private float wallJumpForceY = 10f;
+    [SerializeField] private float wallSlidingForce = 10f;
+    
     
     [Header("Other")]
     [SerializeField] private LayerMask groundLayer;
@@ -20,8 +26,8 @@ public class PlayerController : MonoBehaviour
     private float _moveVector;
     private Rigidbody2D _rb;
     private BoxCollider2D _playerCollider;
-    private bool hasDoubleJump;
-    private bool hasErrorJump;
+    private bool _hasDoubleJump;
+    private bool _hasErrorJump;
 
     private void Awake()
     {
@@ -33,6 +39,7 @@ public class PlayerController : MonoBehaviour
     {
         Move();
         PlayerFalling();
+        SlidingOnWall();
     }
 
     private void PlayerFalling()
@@ -46,9 +53,9 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator JumpingError()
     {
-        hasErrorJump = true;
+        _hasErrorJump = true;
         yield return new WaitForSeconds(jumpErrorSize);
-        hasErrorJump = false;
+        _hasErrorJump = false;
     }
     private void ApplyGravityMultiplier()
     {
@@ -57,7 +64,7 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
-        _rb.velocity = new Vector2(_moveVector * movemementSpeed, _rb.velocity.y);
+        _rb.velocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
     }
 
 
@@ -66,7 +73,7 @@ public class PlayerController : MonoBehaviour
     {
         _moveVector = ctx.ReadValue<float>();
 
-        flipCharacter();
+        FlipCharacter();
     }
 
     public void OnJump(InputAction.CallbackContext ctx)
@@ -78,20 +85,27 @@ public class PlayerController : MonoBehaviour
         }
         
         if (!ctx.started) return;
+
+        //  ground or wall
+        if (OnWall() && !IsGrounded())
+        {
+            _rb.AddForce(new Vector2(-Mathf.Sign(transform.localScale.x) * wallJumpForceX * movementSpeed, wallJumpForceY * jumpForce));
+        }
+        else if (IsGrounded())
+        {
+            Jump();
+            _hasDoubleJump = true;
+        }
         
-        if (isGrounded())
-        {
-            Jump();
-            hasDoubleJump = true;
-        }
-        else if(hasErrorJump)
+        //  in the air
+        else if(_hasErrorJump)
         {
             Jump();
         }
-        else if (hasDoubleJump)
+        else if (_hasDoubleJump)
         {
             Jump();
-            hasDoubleJump = false;
+            _hasDoubleJump = false;
         }
     }
 
@@ -101,22 +115,32 @@ public class PlayerController : MonoBehaviour
     }
     //end   Inputs
     
-    private void flipCharacter()
+    private void FlipCharacter()
     {
-        if (_moveVector >= 0)
-        {
-            transform.localScale = Vector3.one;
-        }
-        else
-        {
-            transform.localScale = new Vector3(-1, 1, 1);
-        }
+        transform.localScale = _moveVector >= 0 ? Vector3.one : new Vector3(-1, 1, 1);
     }
 
-    private bool isGrounded()
+    private bool IsGrounded()
     {
         RaycastHit2D rayCast = Physics2D.BoxCast(_playerCollider.bounds.center, _playerCollider.bounds.size, 0,
             Vector2.down, 0.1f, groundLayer);
         return rayCast.collider != null;
+    }
+    
+    private bool OnWall()
+    {
+        RaycastHit2D rayCast = Physics2D.BoxCast(_playerCollider.bounds.center, _playerCollider.bounds.size, 0,
+            new Vector2(transform.localScale.x, 0), 0.1f, groundLayer);
+        return rayCast.collider != null;
+    }
+
+    private void SlidingOnWall()
+    {
+        if (OnWall() && !IsGrounded())
+        {
+            _rb.velocity = new Vector2(_rb.velocity.x, -wallSlidingForce);
+            //_rb.AddForce(new Vector2(0, -wallSlidingForce), ForceMode2D.Force);
+            //Debug.Log("??");
+        }
     }
 }

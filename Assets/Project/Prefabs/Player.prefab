@@ -133,9 +133,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c0cf9bd8e2752b4b91e5b50c41ad70d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movemementSpeed: 10
-  jumpForce: 15
+  movementSpeed: 10
   gravityMultiplier: 3
+  jumpForce: 15
+  jumpErrorSize: 0.1
+  wallJumpForceX: 150
+  wallJumpForceY: 75
+  wallSlidingForce: 4.35
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!114 &1192791289657329528
 MonoBehaviour:
   m_ObjectHideFlags: 0
