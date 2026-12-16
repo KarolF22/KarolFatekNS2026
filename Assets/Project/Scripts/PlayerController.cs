@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(PlayerInput))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")] 
@@ -11,13 +12,17 @@ public class PlayerController : MonoBehaviour
     
     [Header("Jumping")]
     [SerializeField] private float jumpForce = 10f;
-    [SerializeField] private float jumpErrorSize = 0.1f;
+    [SerializeField] private float coyoteTime = 0.1f;
     
     [Header("Wall Jump")]
     [SerializeField] private float wallJumpForceX = 10f;
     [SerializeField] private float wallJumpForceY = 10f;
     [SerializeField] private float wallSlidingForce = 10f;
     
+    [Header("Dash")]
+    [SerializeField] private float dashDelay = 0.5f;
+    [SerializeField] private float dashDuration = 0.25f;
+    [SerializeField] private float dashSpeed = 20f;
     
     [Header("Other")]
     [SerializeField] private LayerMask groundLayer;
@@ -27,46 +32,27 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D _rb;
     private BoxCollider2D _playerCollider;
     private bool _hasDoubleJump;
-    private bool _hasErrorJump;
+    private bool _hasCoyoteJump;
+    private bool _canDash;
+    private bool _isDashing;
+    private float _coyoteCounter;
+    
 
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
         _playerCollider = GetComponent<BoxCollider2D>();
+        _canDash = true;
     }
 
     private void FixedUpdate()
     {
+        if(_isDashing) return;
         Move();
-        PlayerFalling();
+        ApplyGravityMultiplier();
         SlidingOnWall();
+        CoyoteTime();
     }
-
-    private void PlayerFalling()
-    {
-        if (_rb.velocity.y < 0)
-        {
-            ApplyGravityMultiplier();
-            StartCoroutine(JumpingError());
-        }
-    }
-
-    private IEnumerator JumpingError()
-    {
-        _hasErrorJump = true;
-        yield return new WaitForSeconds(jumpErrorSize);
-        _hasErrorJump = false;
-    }
-    private void ApplyGravityMultiplier()
-    {
-        _rb.AddForce(Physics.gravity * gravityMultiplier, ForceMode2D.Force);
-    }
-
-    private void Move()
-    {
-        _rb.velocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
-    }
-
 
     //start  Inputs
     public void OnMove(InputAction.CallbackContext ctx)
@@ -98,7 +84,7 @@ public class PlayerController : MonoBehaviour
         }
         
         //  in the air
-        else if(_hasErrorJump)
+        else if(_hasCoyoteJump)
         {
             Jump();
         }
@@ -109,15 +95,74 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void OnDash(InputAction.CallbackContext ctx)
+    {
+        if(!ctx.started || !_canDash) return;
+        StartCoroutine(Dash());
+    }
+    //end   Inputs
+
+    private IEnumerator Dash()
+    {
+        DisableMovementInputActions();
+        _canDash = false;
+        _isDashing = true;
+        float direction = transform.localScale.x;
+        float originalGravityScale = _rb.gravityScale;
+        _rb.gravityScale = 0;
+        //_rb.velocity = Vector2.zero;
+        _rb.velocity = new Vector2(dashSpeed * direction, 0);
+        Debug.Log(direction);
+
+        yield return new WaitForSeconds(dashDuration);
+        _rb.gravityScale = originalGravityScale;
+        EnableMovementInputActions();
+        _isDashing = false;
+
+        yield return new WaitForSeconds(dashDelay);
+        _canDash = true;
+    }
+
+    private void CoyoteTime()
+    {
+        if ((IsGrounded() || OnWall()) && _rb.velocity.y <= 0f)
+        {
+            _coyoteCounter = coyoteTime;
+        }
+        else
+        {
+            _coyoteCounter -= Time.fixedDeltaTime;
+        }
+
+        _hasCoyoteJump = _coyoteCounter > 0f;
+    }
+    private void ApplyGravityMultiplier()
+    {
+        if (_rb.velocity.y < 0)
+        {
+            _rb.AddForce(Physics.gravity * gravityMultiplier, ForceMode2D.Force);
+        }
+    }
+
+    private void Move()
+    {
+        _rb.velocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
+    }
+    
     private void Jump()
     {
         _rb.velocity = new Vector2(_rb.velocity.x, jumpForce);
     }
-    //end   Inputs
-    
     private void FlipCharacter()
     {
-        transform.localScale = _moveVector >= 0 ? Vector3.one : new Vector3(-1, 1, 1);
+        if (_moveVector > 0.01f)
+        {
+            transform.localScale = Vector3.one;
+        }
+        else if(_moveVector < -0.01f)
+        {
+            transform.localScale = new Vector3(-1, 1, 1);
+        }
     }
 
     private bool IsGrounded()
@@ -142,5 +187,17 @@ public class PlayerController : MonoBehaviour
             //_rb.AddForce(new Vector2(0, -wallSlidingForce), ForceMode2D.Force);
             //Debug.Log("??");
         }
+    }
+
+    private void DisableMovementInputActions()
+    {
+        GetComponent<PlayerInput>().actions["Move"].Disable();
+        GetComponent<PlayerInput>().actions["Jump"].Disable();
+    }
+    
+    private void EnableMovementInputActions()
+    {
+        GetComponent<PlayerInput>().actions["Move"].Enable();
+        GetComponent<PlayerInput>().actions["Jump"].Enable();
     }
 }
