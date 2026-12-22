@@ -2,6 +2,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(PlayerInput))]
 public class PlayerController : MonoBehaviour
@@ -26,6 +27,8 @@ public class PlayerController : MonoBehaviour
     
     [Header("Other")]
     [SerializeField] private LayerMask groundLayer;
+    [SerializeReference] private Rigidbody2D platformRB;
+    
     
     
     private float _moveVector;
@@ -36,6 +39,7 @@ public class PlayerController : MonoBehaviour
     private bool _canDash;
     private bool _isDashing;
     private float _coyoteCounter;
+
     
 
     private void Awake()
@@ -52,6 +56,15 @@ public class PlayerController : MonoBehaviour
         ApplyGravityMultiplier();
         SlidingOnWall();
         CoyoteTime();
+    }
+    
+    public void SetPlatformRef(ref Rigidbody2D platformRB)
+    {
+        this.platformRB = platformRB;
+    }
+    public void ClearPlatformRef()
+    {
+        this.platformRB = null;
     }
 
     //start  Inputs
@@ -112,7 +125,6 @@ public class PlayerController : MonoBehaviour
         _rb.gravityScale = 0;
         //_rb.velocity = Vector2.zero;
         _rb.velocity = new Vector2(dashSpeed * direction, 0);
-        Debug.Log(direction);
 
         yield return new WaitForSeconds(dashDuration);
         _rb.gravityScale = originalGravityScale;
@@ -146,13 +158,20 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
-        _rb.velocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
+        Vector2 newVelocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
+        _rb.velocity = newVelocity;
+        if(platformRB)
+        {
+            newVelocity += platformRB.velocity;
+            _rb.velocity = newVelocity;
+        }
     }
     
     private void Jump()
     {
         _rb.velocity = new Vector2(_rb.velocity.x, jumpForce);
     }
+
     private void FlipCharacter()
     {
         if (_moveVector > 0.01f)
