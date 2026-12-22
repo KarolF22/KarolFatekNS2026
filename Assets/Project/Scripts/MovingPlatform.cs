@@ -7,6 +7,7 @@ public class MovingPlatform : MonoBehaviour
     [SerializeField] private float speed;
     [SerializeField] private GameObject points;
     [SerializeField] private float waitTime;
+    [SerializeField] private BoxCollider2D platformCollider;
 
     private Vector3 _targetPos;
     private Rigidbody2D _rb;
@@ -80,15 +81,16 @@ public class MovingPlatform : MonoBehaviour
         _moveDirection = (_targetPos - transform.position).normalized;
     }
 
-    private void OnCollisionEnter2D(Collision2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.gameObject.CompareTag("Player"))
         {
             _playerController.SetPlatformRef(ref _rb);
+            Debug.Log("OnPlatform");
         }
     }
 
-    private void OnCollisionExit2D(Collision2D other)
+    private void OnTriggerExit2D(Collider2D other)
     {
         if (other.gameObject.CompareTag("Player"))
         {

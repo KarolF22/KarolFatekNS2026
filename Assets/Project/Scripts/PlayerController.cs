@@ -162,7 +162,7 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
         if(platformRB)
         {
-            newVelocity += platformRB.velocity;
+            newVelocity += new Vector2(platformRB.velocity.x, 0);
             _rb.gravityScale = 50;
         }
         else
@@ -207,7 +207,7 @@ public class PlayerController : MonoBehaviour
     {
         if (OnWall() && !IsGrounded())
         {
-            _rb.velocity = new Vector2(_rb.velocity.x, -wallSlidingForce);
+            _rb.velocity = new Vector2(_rb.velocity.x, -wallSlidingForce * gravityMultiplier);
             //_rb.AddForce(new Vector2(0, -wallSlidingForce), ForceMode2D.Force);
             //Debug.Log("??");
         }
