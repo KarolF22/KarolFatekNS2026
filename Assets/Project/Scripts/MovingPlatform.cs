@@ -10,15 +10,19 @@ public class MovingPlatform : MonoBehaviour
 
     private Vector3 _targetPos;
     private Rigidbody2D _rb;
-    private Vector2 _moveDirection;
     private PlayerController playerController;
+    private Vector3 moveDirection;
+
+    private void Awake()
+    {
+        playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+        _rb = GetComponent<Rigidbody2D>();
+    }
 
     private void Start()
     {
         _targetPos = posB.position;
-        _rb = GetComponent<Rigidbody2D>();
-        SetMoveDirection();
-        playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+        DirectionCalculate();
     }
 
     private void Update()
@@ -26,41 +30,39 @@ public class MovingPlatform : MonoBehaviour
         if (Vector2.Distance(transform.position, posA.position) < 0.05f)
         {
             _targetPos = posB.position;
-            SetMoveDirection();
+            DirectionCalculate();
         }
         if (Vector2.Distance(transform.position, posB.position) < 0.05f)
         {
             _targetPos = posA.position;
-            SetMoveDirection();
+            DirectionCalculate();
         }
     }
 
     private void FixedUpdate()
     {
-        _rb.velocity = _moveDirection * speed;
+        _rb.velocity = moveDirection * speed;
     }
-    
-    private void OnTriggerEnter2D(Collider2D other)
+
+    private void DirectionCalculate()
     {
-        if(!isActiveAndEnabled) return;
-        if (other.CompareTag("Player"))
+        moveDirection = (_targetPos - transform.position).normalized;
+    }
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("Player"))
         {
-            //other.transform.parent = this.transform;
             playerController.SetPlatformRef(ref _rb);
         }
     }
 
-    private void OnTriggerExit2D(Collider2D other)
+    private void OnCollisionExit2D(Collision2D other)
     {
-        if(!isActiveAndEnabled) return;
-        if (other.CompareTag("Player"))
+        if (other.gameObject.CompareTag("Player"))
         {
             playerController.ClearPlatformRef();
         }
     }
 
-    private void SetMoveDirection()
-    {
-        _moveDirection = (_targetPos - transform.position).normalized;
-    }
 }

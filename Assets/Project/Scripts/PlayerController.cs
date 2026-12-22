@@ -77,6 +77,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext ctx)
     {
+        ClearPlatformRef();
         //  higher jumps when holding jump button
         if (ctx.canceled && _rb.velocity.y > 0)
         {
@@ -159,12 +160,16 @@ public class PlayerController : MonoBehaviour
     private void Move()
     {
         Vector2 newVelocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
-        _rb.velocity = newVelocity;
         if(platformRB)
         {
             newVelocity += platformRB.velocity;
-            _rb.velocity = newVelocity;
+            _rb.gravityScale = 50;
         }
+        else
+        {
+            _rb.gravityScale = 3.5f;
+        }
+        _rb.velocity = newVelocity;
     }
     
     private void Jump()
