@@ -86,7 +86,6 @@ public class MovingPlatform : MonoBehaviour
         if (other.gameObject.CompareTag("Player"))
         {
             _playerController.SetPlatformRef(ref _rb);
-            Debug.Log("OnPlatform");
         }
     }
 

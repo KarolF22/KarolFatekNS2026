@@ -87,6 +87,7 @@ public class PlayerController : MonoBehaviour
         if (!ctx.started) return;
 
         //  ground or wall
+
         if (OnWall() && !IsGrounded())
         {
             _rb.AddForce(new Vector2(-Mathf.Sign(transform.localScale.x) * wallJumpForceX * movementSpeed, wallJumpForceY * jumpForce));
@@ -207,7 +208,7 @@ public class PlayerController : MonoBehaviour
     {
         if (OnWall() && !IsGrounded())
         {
-            _rb.velocity = new Vector2(_rb.velocity.x, -wallSlidingForce * gravityMultiplier);
+            _rb.velocity = new Vector2(_rb.velocity.x, -wallSlidingForce * _rb.gravityScale);
             //_rb.AddForce(new Vector2(0, -wallSlidingForce), ForceMode2D.Force);
             //Debug.Log("??");
         }
