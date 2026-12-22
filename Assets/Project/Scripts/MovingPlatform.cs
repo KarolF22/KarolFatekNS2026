@@ -1,59 +1,90 @@
-using System;
+using System.Collections;
 using UnityEngine;
 
 public class MovingPlatform : MonoBehaviour
 {
     [Header("Platform Settings")] 
-    [SerializeField] private Transform posA;
-    [SerializeField] private Transform posB;
     [SerializeField] private float speed;
+    [SerializeField] private GameObject points;
+    [SerializeField] private float waitTime;
 
     private Vector3 _targetPos;
     private Rigidbody2D _rb;
-    private PlayerController playerController;
-    private Vector3 moveDirection;
+    private PlayerController _playerController;
+    private Vector3 _moveDirection;
+
+    private Transform[] _pointsArray;
+    private int _currentIndex;
+    private int _direction = 1;
+    
+    
 
     private void Awake()
     {
-        playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+        _playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
         _rb = GetComponent<Rigidbody2D>();
+
+        _pointsArray = new Transform[points.transform.childCount];
+        for (int i = 0; i < _pointsArray.Length; i++)
+        {
+            _pointsArray[i] = points.transform.GetChild(i);
+        }
     }
 
     private void Start()
     {
-        _targetPos = posB.position;
+        _targetPos = _pointsArray[0].transform.position;
         DirectionCalculate();
     }
 
     private void Update()
     {
-        if (Vector2.Distance(transform.position, posA.position) < 0.05f)
+        if (Vector2.Distance(transform.position, _targetPos) < 0.05f)
         {
-            _targetPos = posB.position;
-            DirectionCalculate();
-        }
-        if (Vector2.Distance(transform.position, posB.position) < 0.05f)
-        {
-            _targetPos = posA.position;
-            DirectionCalculate();
+            NextPoint();
         }
     }
 
+    private void NextPoint()
+    {
+        transform.position = _targetPos;
+        _moveDirection = Vector3.zero;
+        
+        if (_currentIndex == _pointsArray.Length - 1)
+        {
+            _direction = -1;
+        }
+        if (_currentIndex == 0)
+        {
+            _direction = 1;
+        }
+        
+        _currentIndex += _direction;
+        _targetPos = _pointsArray[_currentIndex].transform.position;
+        
+        StartCoroutine(WaitPoint());
+    }
+
+    private IEnumerator WaitPoint()
+    {
+        yield return new WaitForSeconds(waitTime);
+        DirectionCalculate();
+    }
     private void FixedUpdate()
     {
-        _rb.velocity = moveDirection * speed;
+        _rb.velocity = _moveDirection * speed;
     }
 
     private void DirectionCalculate()
     {
-        moveDirection = (_targetPos - transform.position).normalized;
+        _moveDirection = (_targetPos - transform.position).normalized;
     }
 
     private void OnCollisionEnter2D(Collision2D other)
     {
         if (other.gameObject.CompareTag("Player"))
         {
-            playerController.SetPlatformRef(ref _rb);
+            _playerController.SetPlatformRef(ref _rb);
         }
     }
 
@@ -61,7 +92,7 @@ public class MovingPlatform : MonoBehaviour
     {
         if (other.gameObject.CompareTag("Player"))
         {
-            playerController.ClearPlatformRef();
+            _playerController.ClearPlatformRef();
         }
     }
 
