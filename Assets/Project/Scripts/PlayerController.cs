@@ -65,6 +65,18 @@ public class PlayerController : MonoBehaviour
     {
         this.platformRB = null;
     }
+    
+    public void DisableMovementInputActions()
+    {
+        GetComponent<PlayerInput>().actions["Move"].Disable();
+        GetComponent<PlayerInput>().actions["Jump"].Disable();
+    }
+    
+    public void EnableMovementInputActions()
+    {
+        GetComponent<PlayerInput>().actions["Move"].Enable();
+        GetComponent<PlayerInput>().actions["Jump"].Enable();
+    }
 
     //start  Inputs
     public void OnMove(InputAction.CallbackContext ctx)
@@ -211,17 +223,5 @@ public class PlayerController : MonoBehaviour
             //_rb.AddForce(new Vector2(0, -wallSlidingForce), ForceMode2D.Force);
             //Debug.Log("??");
         }
-    }
-
-    private void DisableMovementInputActions()
-    {
-        GetComponent<PlayerInput>().actions["Move"].Disable();
-        GetComponent<PlayerInput>().actions["Jump"].Disable();
-    }
-    
-    private void EnableMovementInputActions()
-    {
-        GetComponent<PlayerInput>().actions["Move"].Enable();
-        GetComponent<PlayerInput>().actions["Jump"].Enable();
     }
 }
