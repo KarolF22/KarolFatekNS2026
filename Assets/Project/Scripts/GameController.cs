@@ -4,13 +4,18 @@ using UnityEngine;
 
 public class GameController : MonoBehaviour
 {
-    [SerializeField] private Transform spawnPoint;
     [SerializeField] private float respawnDelay;
     [SerializeField] private GameObject playerVisual;
+    [SerializeField] private Transform spawnPoint;
 
     private PlayerController playerController;
 
-    private void Awake()
+
+    public void SetSpawnPoint(Transform spawn)
+    {
+        spawnPoint = spawn;
+    }
+    private void Start()
     {
         playerController = GetComponent<PlayerController>();
     }

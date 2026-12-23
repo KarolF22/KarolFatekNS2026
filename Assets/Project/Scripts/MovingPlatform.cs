@@ -17,10 +17,8 @@ public class MovingPlatform : MonoBehaviour
     private Transform[] _pointsArray;
     private int _currentIndex;
     private int _direction = 1;
-    
-    
 
-    private void Awake()
+    private void Start()
     {
         _playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
         _rb = GetComponent<Rigidbody2D>();
@@ -30,10 +28,6 @@ public class MovingPlatform : MonoBehaviour
         {
             _pointsArray[i] = points.transform.GetChild(i);
         }
-    }
-
-    private void Start()
-    {
         _targetPos = _pointsArray[0].transform.position;
         DirectionCalculate();
     }
