@@ -9,6 +9,7 @@ public class PlayerSpawner : MonoBehaviour
     {
         GameObject createdPlayer = Instantiate(player, transform.position, Quaternion.identity, null);
         createdPlayer.GetComponent<GameController>().SetSpawnPoint(transform);
+        
         GameObject.FindGameObjectWithTag("Camera").GetComponent<CinemachineVirtualCamera>().Follow =
             createdPlayer.transform;
     }
