@@ -1102,14 +1102,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1485421432439174849, guid: dc2f18a6ce8d6094db9479430e25b75a, type: 3}
-      propertyPath: m_Follow
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 1492700928889160810, guid: dc2f18a6ce8d6094db9479430e25b75a, type: 3}
-      propertyPath: m_TagString
-      value: Camera
-      objectReference: {fileID: 0}
     - target: {fileID: 5073437788199085779, guid: dc2f18a6ce8d6094db9479430e25b75a, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.45939532

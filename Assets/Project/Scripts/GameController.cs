@@ -6,8 +6,8 @@ public class GameController : MonoBehaviour
 {
     [SerializeField] private float respawnDelay;
     [SerializeField] private GameObject playerVisual;
-    [SerializeField] private Transform spawnPoint;
 
+	private Transform spawnPoint;
     private PlayerController playerController;
 
 
