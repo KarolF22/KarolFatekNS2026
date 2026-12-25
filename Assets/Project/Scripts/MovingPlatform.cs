@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -18,17 +19,20 @@ public class MovingPlatform : MonoBehaviour
     private int _currentIndex;
     private int _direction = 1;
 
+    private void Awake()
+    {
+        _rb = GetComponent<Rigidbody2D>();
+    }
+
     private void Start()
     {
-        _playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
-        _rb = GetComponent<Rigidbody2D>();
-
         _pointsArray = new Transform[points.transform.childCount];
         for (int i = 0; i < _pointsArray.Length; i++)
         {
             _pointsArray[i] = points.transform.GetChild(i);
         }
         _targetPos = _pointsArray[0].transform.position;
+        
         DirectionCalculate();
     }
 
@@ -77,6 +81,10 @@ public class MovingPlatform : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        if (!_playerController)
+        {
+            _playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
+        }
         if (other.gameObject.CompareTag("Player"))
         {
             _playerController.SetPlatformRef(ref _rb);

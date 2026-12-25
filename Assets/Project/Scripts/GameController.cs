@@ -28,8 +28,17 @@ public class GameController : MonoBehaviour
         }
     }
 
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("LevelShape"))
+        {
+            Die();
+        }
+    }
+
     private void Die()
     {
+        if(!gameObject.activeInHierarchy) return;
         StartCoroutine(Respawn());
     }
     

@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 6725158251192312334}
   - component: {fileID: 7725445331795334051}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: LevelShape
-  m_TagString: Untagged
+  m_TagString: LevelShape
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -77,11 +77,11 @@ PolygonCollider2D:
   m_Points:
     m_Paths:
     - - {x: 5.488618, y: 10.973253}
-      - {x: -13.464845, y: 11.564569}
-      - {x: -13.138632, y: -5.969435}
-      - {x: 7.705057, y: -6.0431075}
-      - {x: 32.981834, y: -6.1094484}
-      - {x: 25.230738, y: 9.89485}
+      - {x: -11.335569, y: 9.447202}
+      - {x: -11.403667, y: -5.4689655}
+      - {x: 9.519404, y: -5.5417686}
+      - {x: 10.216925, y: -5.10677}
+      - {x: 10.134007, y: 10.546589}
   m_UseDelaunayMesh: 0
 --- !u!1 &1492700928889160810
 GameObject:
@@ -323,7 +323,7 @@ Transform:
   m_GameObject: {fileID: 8555691432862765603}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.39589, y: 2.0900803, z: -11.151341}
+  m_LocalPosition: {x: 4.806881, y: 2.2275925, z: -11.151341}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
