@@ -250,7 +250,7 @@ MonoBehaviour:
   movementSpeed: 10
   gravityMultiplier: 3
   jumpForce: 15
-  coyoteTime: 0.1
+  coyoteTime: 0.2
   wallJumpForceX: 150
   wallJumpForceY: 90
   wallSlidingForce: 1.5
@@ -423,6 +423,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2e888210b6adb34da6df26a97199910, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spawnPoint: {fileID: 0}
   respawnDelay: 0.75
   playerVisual: {fileID: 3152781559571563560}

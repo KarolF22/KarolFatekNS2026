@@ -66,6 +66,11 @@ public class PlayerController : MonoBehaviour
         this.platformRB = null;
     }
     
+    public void BonusDoubleJump()
+    {
+        _hasDoubleJump = true;
+    }
+    
     public void DisableMovementInputActions()
     {
         GetComponent<PlayerInput>().actions["Move"].Disable();
@@ -113,11 +118,14 @@ public class PlayerController : MonoBehaviour
         else if(_hasCoyoteJump)
         {
             Jump();
+            _hasDoubleJump = true;
+            Debug.Log("wtf");
         }
         else if (_hasDoubleJump)
         {
             Jump();
             _hasDoubleJump = false;
+            Debug.Log("Hello?");
         }
     }
 
@@ -150,13 +158,13 @@ public class PlayerController : MonoBehaviour
 
     private void CoyoteTime()
     {
-        if ((IsGrounded() || OnWall()) && _rb.velocity.y <= 0f)
+        if (IsGrounded() || OnWall())
         {
             _coyoteCounter = coyoteTime;
         }
         else
         {
-            _coyoteCounter -= Time.fixedDeltaTime;
+            _coyoteCounter = Mathf.Max(0f, _coyoteCounter - Time.fixedDeltaTime);
         }
 
         _hasCoyoteJump = _coyoteCounter > 0f;
@@ -187,6 +195,7 @@ public class PlayerController : MonoBehaviour
     private void Jump()
     {
         _rb.velocity = new Vector2(_rb.velocity.x, jumpForce);
+        _coyoteCounter = 0f;
     }
 
     private void FlipCharacter()
