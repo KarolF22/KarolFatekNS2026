@@ -119,13 +119,11 @@ public class PlayerController : MonoBehaviour
         {
             Jump();
             _hasDoubleJump = true;
-            Debug.Log("wtf");
         }
         else if (_hasDoubleJump)
         {
             Jump();
             _hasDoubleJump = false;
-            Debug.Log("Hello?");
         }
     }
 

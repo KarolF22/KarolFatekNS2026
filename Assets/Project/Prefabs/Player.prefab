@@ -212,6 +212,7 @@ GameObject:
   - component: {fileID: 4270346975496550001}
   - component: {fileID: 7520321086440727145}
   - component: {fileID: 6314398115526223671}
+  - component: {fileID: -6542076244691340767}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -425,3 +426,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   respawnDelay: 0.75
   playerVisual: {fileID: 3152781559571563560}
+--- !u!95 &-6542076244691340767
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5533009242812951743}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7a899db69d08bdf43bbb5a0c62b13a90, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
