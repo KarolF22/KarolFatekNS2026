@@ -34,11 +34,24 @@ public class Portal : MonoBehaviour
         //anim.SetTrigger("portalIn");
         playerController.DisableMovementInputActions();
         anim.Play("portalIn");
-        yield return new WaitForSeconds(0.1f);
+        StartCoroutine(moveToPortal());
+        yield return new WaitForSeconds(0.2f);
         player.transform.position = otherPortal.position;
         //anim.SetTrigger("portalOut");
         anim.Play("portalOut");
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(0.2f);
         playerController.EnableMovementInputActions();
+    }
+    
+    private IEnumerator moveToPortal()
+    {
+        float timer = 0;
+        while (timer <= 0.2f)
+        {
+            player.transform.position =
+                Vector2.MoveTowards(player.transform.position, transform.position, Time.deltaTime * 6);
+            yield return new WaitForEndOfFrame();
+            timer += Time.deltaTime;
+        }
     }
 }
