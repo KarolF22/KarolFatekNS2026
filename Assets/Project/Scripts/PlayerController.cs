@@ -28,7 +28,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
     [SerializeReference] private Rigidbody2D platformRB;
     
-    
+    public bool isDashing { get; private set; }
     
     private float _moveVector;
     private Rigidbody2D _rb;
@@ -36,8 +36,8 @@ public class PlayerController : MonoBehaviour
     private bool _hasDoubleJump;
     private bool _hasCoyoteJump;
     private bool _canDash;
-    private bool _isDashing;
     private float _coyoteCounter;
+    private bool _shouldMove = true;
 
     
 
@@ -50,7 +50,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if(_isDashing) return;
+        if(isDashing) return;
         Move();
         ApplyGravityMultiplier();
         SlidingOnWall();
@@ -75,12 +75,14 @@ public class PlayerController : MonoBehaviour
     {
         GetComponent<PlayerInput>().actions["Move"].Disable();
         GetComponent<PlayerInput>().actions["Jump"].Disable();
+        _shouldMove = false;
     }
     
     public void EnableMovementInputActions()
     {
         GetComponent<PlayerInput>().actions["Move"].Enable();
         GetComponent<PlayerInput>().actions["Jump"].Enable();
+        _shouldMove = true;
     }
 
     //start  Inputs
@@ -138,7 +140,7 @@ public class PlayerController : MonoBehaviour
     {
         DisableMovementInputActions();
         _canDash = false;
-        _isDashing = true;
+        isDashing = true;
         float direction = transform.localScale.x;
         float originalGravityScale = _rb.gravityScale;
         _rb.gravityScale = 0;
@@ -148,7 +150,7 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(dashDuration);
         _rb.gravityScale = originalGravityScale;
         EnableMovementInputActions();
-        _isDashing = false;
+        isDashing = false;
 
         yield return new WaitForSeconds(dashDelay);
         _canDash = true;
@@ -177,6 +179,8 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
+        if (!_shouldMove) return;
+        
         Vector2 newVelocity = new Vector2(_moveVector * movementSpeed, _rb.velocity.y);
         if(platformRB)
         {
