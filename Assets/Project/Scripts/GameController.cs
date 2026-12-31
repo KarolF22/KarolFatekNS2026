@@ -7,6 +7,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private float respawnDelay;
     [SerializeField] private GameObject playerVisual;
     [SerializeField] private ParticleSystem dieParticle;
+    [SerializeField] private ParticleSystem spawnParticle;
 
 	private Transform spawnPoint;
     private PlayerController playerController;
@@ -40,7 +41,10 @@ public class GameController : MonoBehaviour
     private void Die()
     {
         if(!gameObject.activeInHierarchy) return;
-        Instantiate(dieParticle, transform.position, Quaternion.identity);
+        
+        ParticleSystem particle = Instantiate(dieParticle, transform.position, Quaternion.identity);
+        Destroy(particle.gameObject, particle.main.duration + particle.main.startLifetime.constantMax);
+        
         StartCoroutine(Respawn());
     }
     
@@ -51,6 +55,9 @@ public class GameController : MonoBehaviour
         
         yield return new WaitForSeconds(respawnDelay);
         transform.position = spawnPoint.position;
+
+        ParticleSystem particle = Instantiate(spawnParticle, transform.position, Quaternion.identity);
+        Destroy(particle.gameObject, particle.main.duration + particle.main.startLifetime.constantMax);
         
         playerVisual.SetActive(true);
         playerController.EnableMovementInputActions();

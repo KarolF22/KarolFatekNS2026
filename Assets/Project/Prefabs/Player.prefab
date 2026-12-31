@@ -427,6 +427,7 @@ MonoBehaviour:
   respawnDelay: 0.75
   playerVisual: {fileID: 3152781559571563560}
   dieParticle: {fileID: 6703374459786384278, guid: 14e554e39e672544c9ff508005f8f574, type: 3}
+  spawnParticle: {fileID: 8141503886294395143, guid: ea4ee3400ef3f2a4e8819e5664920be6, type: 3}
 --- !u!95 &-6542076244691340767
 Animator:
   serializedVersion: 5
