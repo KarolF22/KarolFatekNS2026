@@ -6,6 +6,7 @@ public class GameController : MonoBehaviour
 {
     [SerializeField] private float respawnDelay;
     [SerializeField] private GameObject playerVisual;
+    [SerializeField] private ParticleSystem dieParticle;
 
 	private Transform spawnPoint;
     private PlayerController playerController;
@@ -39,6 +40,7 @@ public class GameController : MonoBehaviour
     private void Die()
     {
         if(!gameObject.activeInHierarchy) return;
+        Instantiate(dieParticle, transform.position, Quaternion.identity);
         StartCoroutine(Respawn());
     }
     
