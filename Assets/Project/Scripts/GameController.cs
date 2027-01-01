@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -11,6 +10,8 @@ public class GameController : MonoBehaviour
 
 	private Transform spawnPoint;
     private PlayerController playerController;
+    private Animator cameraShake;
+    
 
 
     public void SetSpawnPoint(Transform spawn)
@@ -20,6 +21,7 @@ public class GameController : MonoBehaviour
     private void Start()
     {
         playerController = GetComponent<PlayerController>();
+        cameraShake = GameObject.FindGameObjectWithTag("Camera").GetComponent<Animator>();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -42,9 +44,11 @@ public class GameController : MonoBehaviour
     {
         if(!gameObject.activeInHierarchy) return;
         
+		cameraShake.SetTrigger("Shake");
         ParticleSystem particle = Instantiate(dieParticle, transform.position, Quaternion.identity);
         Destroy(particle.gameObject, particle.main.duration + particle.main.startLifetime.constantMax);
         
+
         StartCoroutine(Respawn());
     }
     
